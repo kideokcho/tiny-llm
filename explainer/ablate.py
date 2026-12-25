@@ -3,10 +3,10 @@ python ablate.py run <part> <parts>  -> runs_<part>.json ;  python ablate.py mer
 import json,re,random,sys,time,glob
 import numpy as np, jax, jax.numpy as jnp
 from corpus import story,COLORS,THINGS,GIRLS,BOYS
-STEPS,B,T,SEEDS=1000,32,64,2
+STEPS,B,T,SEEDS=1500,32,64,2
 BASE=dict(act="gelu",norm="ln",res=True,L=2,D=64,H=4)
-VAR=dict(base={},relu=dict(act="relu"),silu=dict(act="silu"),swiglu=dict(act="swiglu"),tanh=dict(act="tanh"),sigmoid=dict(act="sigmoid"),linear=dict(act="linear"),nomlp=dict(act="off"),
-  nonorm=dict(norm="none"),rms=dict(norm="rms"),nores=dict(res=False),L1=dict(L=1),L4=dict(L=4),D16=dict(D=16),D32=dict(D=32),D128=dict(D=128),H1=dict(H=1),H8=dict(H=8),
+VAR=dict(base={},relu=dict(act="relu"),swiglu=dict(act="swiglu"),tanh=dict(act="tanh"),sigmoid=dict(act="sigmoid"),linear=dict(act="linear"),nomlp=dict(act="off"),
+  nonorm=dict(norm="none"),rms=dict(norm="rms"),nores=dict(res=False),L1=dict(L=1),L4=dict(L=4),D16=dict(D=16),D32=dict(D=32),D128=dict(D=128),H1=dict(H=1),
   L6=dict(L=6),L6nores=dict(L=6,res=False),L6nonorm=dict(L=6,norm="none"))
 if sys.argv[1]=="merge":
     o={}
@@ -45,7 +45,7 @@ while len(Q)<200:
 assert len({len(q) for q,_ in Q})==1; QX=jnp.array([q for q,_ in Q]); QY=jnp.array([y for _,y in Q])
 ACT=dict(gelu=jax.nn.gelu,relu=jax.nn.relu,silu=jax.nn.silu,tanh=jnp.tanh,sigmoid=jax.nn.sigmoid,linear=lambda x:x)
 def make(cfg,seed):
-    D,L=cfg["D"],cfg["L"]; g=np.random.default_rng(seed); N=lambda *s: jnp.array(g.normal(0,.02,s),jnp.float32); P=dict(wte=N(V,D),wpe=N(T,D))
+    D,L=cfg["D"],cfg["L"]; g=np.random.default_rng(seed); N=lambda *s: jnp.array(g.normal(0,.05,s),jnp.float32); P=dict(wte=N(V,D),wpe=N(T,D))
     U=round(8*D/3) if cfg["act"]=="swiglu" else 4*D
     def nm(k):
         if cfg["norm"]!="none": P[k+"g"]=jnp.ones(D)

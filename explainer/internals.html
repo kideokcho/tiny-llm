@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GPT 속 뜯어보기</title>
+<meta name="claude:search" content="An interactive Korean explainer of what is inside a GPT: a clickable blueprint with a live parameter counter, weight editing on a real tiny GPT, activation functions, small neural networks that train in the browser, normalization, residual connections, and measured comparisons of design choices. Blue blueprint look. Also: transformer architecture explorer, LLM parameter calculator, neural network playground.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1426);--ink:light-dark(#101a3a,#eef2ff);--deep:light-dark(#1b45cf,#132a78);--tile:light-dark(#fff,#1a2340);--soft:light-dark(#e6ecff,#151d36);--line:light-dark(#101a3a33,#eef2ff40);--blue:light-dark(#1b45cf,#9db4ff);--on:light-dark(#fff,#0e1426);--hot:light-dark(#d9480f,#ffa25e);--dim:light-dark(#4a5578,#b4bfdf)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
+h1,h2{font-family:Jua,"IBM Plex Sans KR",sans-serif;font-weight:400;line-height:1.15;margin:0}h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(26px,3.4vw,36px)}h3{font-size:17px;margin:0 0 8px}
+p{margin:10px 0;max-width:44em}.dim{color:var(--dim);font-size:14px}a{color:inherit}
+section,header{padding:clamp(28px,4vw,56px) max(5vw,16px)}section:nth-of-type(even){background:var(--soft)}.in{max-width:1180px;margin:auto}
+header{background:var(--deep);color:#fff;--ink:#fff;--line:#ffffff55;--dim:#dbe4ff;--tile:#ffffff1c;--soft:#ffffff33;--blue:#ffd12e;--on:#101a3a}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px 44px;margin-top:22px}@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
+button,select{font:inherit;color:var(--ink);background:var(--tile);border:1.5px solid var(--ink);border-radius:8px;min-height:44px;padding:6px 14px}select option{color:#101a3a;background:#fff}
+button{cursor:pointer}button:hover{background:var(--soft)}button[aria-pressed=true],button.go{background:var(--blue);color:var(--on);border-color:var(--blue)}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+input[type=range]{width:100%;height:44px;accent-color:var(--blue);margin:0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 14px}.lab{font-weight:500;margin:12px 0 0}
+label{display:block;font-weight:500}label output{float:right;font-weight:700;font-variant-numeric:tabular-nums}
+#total{font-family:Jua,sans-serif;font-size:clamp(34px,6vw,60px);line-height:1.1}
+.flow{display:grid;gap:7px}.flow button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;text-align:left;position:relative;overflow:hidden;line-height:1.35}.flow button>*{position:relative}.flow button s{position:absolute;inset:auto auto 0 0;height:5px;background:var(--hot)}header .flow button s{background:var(--blue)}.flow button[aria-pressed=true] s{background:#101a3a}
+.flow small{font-size:13px;opacity:.85}.flow b{text-align:right;font-weight:500;font-variant-numeric:tabular-nums}.rep{border:2px dashed var(--ink);border-radius:12px;padding:10px;display:grid;gap:7px}.rep p{margin:0;font-weight:700}.plus{font-size:14px;text-align:center}
+.mats{display:flex;flex-wrap:wrap;gap:16px;align-items:end;margin:14px 0}.mats div{font-size:13px;line-height:1.35}.mats i{display:block;border:1.5px solid var(--ink);background:var(--blue);margin-bottom:6px}
+.bars{display:grid;gap:6px}.bar{display:grid;grid-template-columns:8.4em minmax(0,1fr) 4.4em;gap:10px;align-items:center;min-height:30px}.bar b{font-weight:500;white-space:pre-wrap;line-height:1.25}.bar i{display:block;height:18px;background:var(--line);border-radius:3px;position:relative}.bar i s{position:absolute;inset:0 auto 0 0;background:var(--blue);border-radius:3px}.bar i s.o{background:var(--hot)}.bar span{text-align:right;font-variant-numeric:tabular-nums}
+button.bar{padding:4px 8px;border-color:transparent;text-align:left;min-height:44px;background:none}button.bar[aria-pressed=true]{background:none;color:inherit;border-color:var(--ink)}
+canvas,svg.c{width:100%;display:block}canvas{image-rendering:pixelated;border:1.5px solid var(--ink)}svg text{fill:var(--ink);font-size:13px}
+.big{font-size:22px;font-weight:700}.a{color:var(--blue)}.b{color:var(--hot)}
+.try{border-top:2px solid var(--ink);margin-top:24px;padding-top:12px}.try p{margin:4px 0 8px}
+.say{border:1.5px solid var(--ink);border-radius:8px;padding:12px 14px;margin:14px 0;max-width:none}
+.vs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 16px}.vs dt{grid-column:1/-1;font-size:14px;color:var(--dim)}.vs dd{margin:0;font-weight:700}.vs dl{margin:0}
+#load{padding:14px max(5vw,16px);background:#ffd12e;color:#101a3a}
+</style></head><body>
+<div id="load" role="status">자료를 불러오는 중입니다.</div>
+<header><div class="in"><h1>GPT 속 뜯어보기</h1>
+<p>GPT는 몇 가지 부품을 같은 순서로 쌓은 것입니다. 부품마다 학습되는 숫자(파라미터)가 들어 있고, 그 개수의 합이 "7B 모델" 같은 이름이 됩니다. 크기를 바꾸고 부품을 눌러 보세요.</p>
+<div class="row" id="preset"></div>
+<div class="two"><div><div class="flow" id="flow"></div><div class="say" id="part"></div></div>
+<div><div id="total" aria-live="polite"></div><p id="mem"></p>
+<div id="cfg"></div></div></div></div></header>
+
+<section><div class="in"><h2>파라미터를 직접 바꿔 보기</h2>
+<p>아래는 <a href="https://claude.ai/artifact/UYdzuGCDNjeXYMDgCcABHN">작은 GPT 만져보기</a>에 쓴 진짜 모델(파라미터 121,344개)의 행렬입니다. 하나를 골라 망가뜨리면 손실과 예측이 어떻게 변하는지 바로 계산합니다. 손실은 낮을수록 좋고, 아무것도 모르고 찍으면 약 5.6입니다.</p>
+<div class="two"><div><label for="ten">바꿀 행렬</label><select id="ten"></select>
+<h3 id="tent" style="margin-top:16px"></h3><canvas id="hm" role="img" aria-label="고른 행렬의 값"></canvas><p class="dim">한 점이 파라미터 하나입니다. 파랑은 양수, 주황은 음수, 진할수록 큰 값입니다.</p>
+<label for="sc">값에 곱하기 <output id="sco"></output></label><input type="range" id="sc" min="-100" max="300" step="10">
+<label for="nz">잡음 섞기 <output id="nzo"></output></label><input type="range" id="nz" min="0" max="200" step="10">
+<label for="pr">노드(열) 끄기 <output id="pro"></output></label><input type="range" id="pr" min="0" max="100" step="5">
+<p class="lab">숫자 하나를 몇 비트로 저장할까요?</p><div class="row" id="bits"></div><button id="wreset">이 행렬 되돌리기</button></div>
+<div><h3>손실</h3><div class="bars" id="wl"></div><h3 style="margin-top:20px">"… Tom likes the red" 다음 예측</h3><div class="bars" id="wp"></div>
+<h3 style="margin-top:20px">0으로 지웠을 때 가장 아픈 행렬</h3><p class="dim">행렬을 하나씩 통째로 0으로 만들고 잰 손실입니다. 누르면 그 행렬을 고릅니다.</p><div class="bars" id="imp"></div></div></div>
+<div class="try"><p>파라미터를 적은 비트로 저장하는 것을 양자화라고 합니다. 큰 모델을 작은 GPU에 넣을 때 씁니다. 모든 행렬을 한꺼번에 바꿔 보세요.</p><div class="row" id="qall"></div><p id="qsay"></p></div></div></section>
+
+<section><div class="in"><h2>활성화 함수: 꺾어 주는 부품</h2>
+<p>행렬 곱은 아무리 여러 번 겹쳐도 행렬 곱 한 번과 같습니다. 그래서 층 사이에 휘어진 함수를 끼워야 층을 쌓는 의미가 생깁니다. 실선이 함수, 점선이 기울기입니다. 역전파는 층을 지날 때마다 이 <strong>기울기를 곱하므로</strong>, 기울기가 작으면 앞쪽 층까지 신호가 가지 않습니다.</p>
+<div class="row" id="acts"></div>
+<div class="two"><div><svg class="c" id="ac" height="280" role="img" aria-label="활성화 함수와 기울기"></svg><label for="ax">입력값 <output id="axo"></output></label><input type="range" id="ax" min="-50" max="50"></div><div class="say" id="as"></div></div></div></section>
+
+<section><div class="in"><h2>신경망 두 개를 나란히 학습시키기</h2>
+<p>회색 곡선을 따라 그리도록 작은 신경망 두 개를 지금 이 브라우저에서 학습시킵니다. 노드 수, 층 수, 활성화 함수를 바꿔 차이를 보세요. GPT의 MLP도 같은 원리로 움직입니다.</p>
+<p class="lab">비교해 볼 만한 짝</p><div class="row" id="duos"></div>
+<div class="two"><div><h3 class="a">파란 신경망</h3><div id="na"></div></div><div><h3 class="b">주황 신경망</h3><div id="nb"></div></div></div>
+<div class="row"><button class="go" id="run">처음부터 학습</button><span id="stepn"></span></div>
+<svg class="c" id="fit" height="300" role="img" aria-label="두 신경망이 그린 곡선"></svg>
+<div class="two"><div id="ra"></div><div id="rb"></div></div>
+<p class="say" id="duosay"></p></div></section>
+
+<section><div class="in"><h2>정규화와 잔차 연결: 깊게 쌓기 위한 장치</h2>
+<p>층을 많이 지나면 값이 점점 커지거나 사라집니다. <strong>정규화</strong>는 층마다 값의 크기를 다시 맞추고, <strong>잔차 연결</strong>은 입력을 결과에 더해 신호가 지나갈 지름길을 만듭니다. 아래는 학습하지 않은 무작위 신경망(노드 32개)에 신호를 실제로 흘려 잰 값입니다.</p>
+<div class="two"><div><div id="pc"></div></div><div><h3>앞으로 가는 값의 크기</h3><svg class="c" id="pf" height="190" role="img" aria-label="층별 값의 크기"></svg><h3>뒤로 돌아오는 기울기의 크기</h3><svg class="c" id="pb" height="190" role="img" aria-label="층별 기울기 크기"></svg><p class="dim">세로축은 한 칸에 1,000배씩 차이 나는 로그 눈금입니다. 기울기는 오른쪽(출력)에서 왼쪽(입력)으로 흐릅니다.</p></div></div>
+<p class="say" id="psay"></p>
+<div class="two"><div><h3>LayerNorm이 하는 일</h3><p>한 토큰의 벡터에서 평균을 빼고 표준편차로 나눕니다. 입력을 키우거나 옮겨도 결과가 같습니다.</p><label for="ls">입력 키우기 <output id="lso"></output></label><input type="range" id="ls" min="1" max="50"><label for="lm">입력 옮기기 <output id="lmo"></output></label><input type="range" id="lm" min="-30" max="30"></div>
+<div><svg class="c" id="ln" height="260" role="img" aria-label="정규화 전과 후"></svg></div></div></div></section>
+
+<section><div class="in"><h2>진짜 GPT에서는 얼마나 차이 날까?</h2>
+<p id="abi"></p><div id="abv"></div>
+<div class="two"><div><h3>검증 손실 (낮을수록 좋음)</h3><svg class="c" id="ab" height="300" role="img" aria-label="학습 손실 비교"></svg></div><div id="abr"></div></div>
+<p class="say" id="absay"></p>
+<h3 style="margin-top:26px">전체 결과: 학습을 마친 뒤의 손실</h3><div class="bars" id="aball"></div>
+<p class="dim">아주 작은 모델과 쉬운 글로 한 실험입니다. 손실 0.05 이하의 차이는 운에 따라 뒤집힐 수 있고, 큰 모델에서는 순위도 달라질 수 있습니다.</p></div></section>
+
+<script src="gpt.js"></script><script src="net.js"></script>
+<script>
+{
+const $ = i => document.getElementById(i), esc = s => String(s).replace(/[&<>"']/g, c => "&#" + c.charCodeAt() + ";"), vis = t => t.replace(/^ /, "·").replace(/\n/, "↵");
+const ko = n => n >= 1e8 ? (n / 1e8).toLocaleString("ko", { maximumFractionDigits: 1 }) + "억" : n >= 1e4 ? (n / 1e4).toLocaleString("ko", { maximumFractionDigits: 1 }) + "만" : Math.round(n).toLocaleString("ko"), full = n => Math.round(n).toLocaleString("ko");
+const gb = b => b >= 1e12 ? (b / 1e12).toFixed(1) + "TB" : b >= 1e9 ? (b / 1e9).toFixed(b < 1e10 ? 1 : 0) + "GB" : b >= 1e6 ? (b / 1e6).toFixed(b < 1e7 ? 1 : 0) + "MB" : (b / 1e3).toFixed(0) + "KB";
+const DS = [16, 32, 64, 128, 256, 384, 512, 768, 1024, 1600, 2048, 4096, 8192, 12288], VS = [276, 1000, 4000, 8000, 16000, 32000, 50257, 100000, 200000], TS = [64, 128, 256, 512, 1024, 2048, 4096, 8192];
+const G2 = { V: 50257, T: 1024, d: 768, L: 12, H: 12, r: 4, pos: "learned", norm: "ln", act: "gelu", abias: 1, mbias: 1, tied: 1 };
+const PRESET = [["앞 페이지의 모델", { ...G2, V: 276, T: 64, d: 64, L: 2, H: 4, abias: 0 }], ["직접 만들 크기", { ...G2, V: 8000, T: 256, d: 384, L: 6, H: 6 }], ["GPT-2 small", G2], ["GPT-2 XL", { ...G2, d: 1600, L: 48, H: 25 }], ["Llama 2 7B", { V: 32000, T: 4096, d: 4096, L: 32, H: 32, r: 2.6875, pos: "rope", norm: "rms", act: "swiglu", abias: 0, mbias: 0, tied: 0 }], ["GPT-3", { ...G2, T: 2048, d: 12288, L: 96, H: 96 }]];
+const ACTN = { linear: "없음", sigmoid: "시그모이드", tanh: "tanh", relu: "ReLU", gelu: "GELU", silu: "SiLU" };
+const DUO = [
+  ["활성화 있음과 없음", { act: "relu", w: 16, depth: 3 }, { act: "linear", w: 16, depth: 3 }, "활성화가 없으면 층이 3개여도 직선밖에 못 그립니다. 파라미터 수는 똑같습니다."],
+  ["노드 32개와 2개", { act: "relu", w: 32, depth: 2 }, { act: "relu", w: 2, depth: 2 }, "ReLU 신경망은 꺾인 직선을 이어 붙여 곡선을 흉내 냅니다. 노드가 적으면 꺾을 수 있는 곳도 적습니다."],
+  ["깊은 망: ReLU와 시그모이드", { act: "relu", w: 16, depth: 8 }, { act: "sigmoid", w: 16, depth: 8 }, "시그모이드의 기울기는 최대 0.25입니다. 8층을 거치면 앞쪽 층에 닿는 기울기가 거의 0이 되어 배우지 못합니다. 이것이 기울기 소실입니다."],
+  ["깊은 시그모이드 살리기", { act: "sigmoid", w: 16, depth: 8, norm: 1, res: 1 }, { act: "sigmoid", w: 16, depth: 8 }, "같은 시그모이드라도 정규화와 잔차 연결을 넣으면 앞쪽 층까지 기울기가 닿아 학습됩니다. 정규화와 잔차 연결이 없던 시절에 깊은 망이 어려웠던 이유입니다."],
+  ["매끈한 GELU와 각진 ReLU", { act: "gelu", w: 8, depth: 2 }, { act: "relu", w: 8, depth: 2 }, "GELU는 매끈하게 휘고 ReLU는 각이 집니다. 음수에서 기울기가 완전히 0이 되지 않는 것도 GELU의 특징입니다."]];
+let S = { c: PRESET[2][1], sel: "mlp", ten: "0.dn", sc: 100, nz: 0, pr: 0, bits: 32, act: "gelu", ax: 10, duo: 0, na: DUO[0][1], nb: DUO[0][2], p: { act: "relu", depth: 24, gain: 100, norm: 0, res: 0 }, ls: 10, lm: 0, ab: "L6nores" }, M, V, AB;
+
+const seg = (path, opts, v) => `<div class="row">${opts.map(([k, n]) => `<button data-path="${path}" data-v='${esc(JSON.stringify(k))}' aria-pressed="${k === v}">${n}</button>`).join("")}</div>`;
+const rng = (id, name, val, min, max, v, step = 1) => `<label for="${id}">${name} <output>${val}</output></label><input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${v}">`;
+const bar = (n, x, t, o = "") => `<b>${esc(n)}</b><i><s class="${o}" style="width:${Math.max(0, Math.min(100, x * 100))}%"></s></i><span>${t}</span>`;
+const heads = d => [1, 2, 4, 6, 8, 12, 16, 24, 25, 32, 64, 96].filter(h => d % h === 0 && d / h >= 4);
+
+// ---------- blueprint
+const part = {
+  emb: ["토큰 임베딩", c => `토큰 번호마다 숫자 ${full(c.d)}개짜리 줄이 하나씩 있는 표입니다. 번호를 넣으면 그 줄을 꺼냅니다.` + (c.tied ? " 마지막 출력에서도 이 표를 다시 씁니다(가중치 공유)." : ""), c => `V × d = ${full(c.V)} × ${full(c.d)}`],
+  pos: ["위치 정보", c => c.pos === "learned" ? "어텐션은 순서를 모릅니다. 자리마다 배운 벡터를 더해 몇 번째인지 알려 줍니다. 이 표의 길이가 곧 읽을 수 있는 최대 길이입니다." : "RoPE는 표를 더하지 않습니다. Query와 Key를 자리에 따라 회전시켜 상대적인 거리를 알려 주므로 파라미터가 없습니다.", c => c.pos === "learned" ? `T × d = ${full(c.T)} × ${full(c.d)}` : "0"],
+  norm1: ["정규화 (어텐션 앞)", c => c.norm === "ln" ? "LayerNorm: 토큰 벡터의 평균을 0, 표준편차를 1로 맞춘 뒤 배운 값으로 키우고 옮깁니다. 파라미터는 거의 없지만 깊은 망을 안정시킵니다." : "RMSNorm: 평균은 빼지 않고 크기만 맞춥니다. 계산이 더 적고 성능이 비슷해 Llama 계열이 씁니다.", c => (c.norm === "ln" ? "2 × d" : "d") + ` × L`],
+  attn: ["어텐션", c => `토큰끼리 정보를 주고받는 유일한 부품입니다. 헤드 ${c.H}개가 벡터를 ${full(c.d / c.H)}개씩 나눠 맡습니다. 그래서 <strong>헤드 수를 바꿔도 파라미터 수는 그대로</strong>입니다. 비율을 정할 때는 활성화 함수 대신 softmax를 씁니다.`, c => `4 × d² × L = 4 × ${full(c.d)}² × ${c.L}` + (c.abias ? " + 편향" : "")],
+  mlp: ["MLP", c => `토큰마다 따로 계산합니다. 벡터를 노드 ${full(c.d * c.r)}개로 넓히고, 활성화 함수를 지나, 다시 ${full(c.d)}개로 좁힙니다. 대개 GPT에서 파라미터가 가장 많은 부품입니다.` + (c.act === "swiglu" ? " SwiGLU는 행렬을 하나 더 두어 한쪽이 다른 쪽을 얼마나 통과시킬지 정합니다(게이트)." : ""), c => (c.act === "swiglu" ? "3" : "2") + ` × d × 노드 수 × L = ${c.act === "swiglu" ? 3 : 2} × ${full(c.d)} × ${full(c.d * c.r)} × ${c.L}` + (c.mbias ? " + 편향" : "")],
+  out: ["출력", c => `벡터를 토큰 ${full(c.V)}개의 점수로 바꾸고 softmax로 확률을 만듭니다.` + (c.tied ? " 임베딩 표를 그대로 뒤집어 쓰므로 추가 파라미터가 없습니다." : " 임베딩과 다른 행렬을 따로 배웁니다."), c => c.tied ? "0 (임베딩과 공유)" : `d × V = ${full(c.d)} × ${full(c.V)}`]
+};
+part.norm2 = ["정규화 (MLP 앞)", part.norm1[1], part.norm1[2]]; part.normf = ["마지막 정규화", part.norm1[1], c => c.norm === "ln" ? "2 × d" : "d"];
+function blueprint() {
+  const c = S.c, tot = NET.count(c), B = (k, shape) => { const n = NET.count(c, k); return `<button data-path="sel" data-v='"${k}"' aria-pressed="${S.sel === k}"><span>${part[k][0]}<br><small>${shape}</small></span><b>${n ? ko(n) : 0}<br><small>${(n / tot * 100).toFixed(n / tot < .01 ? 2 : 0)}%</small></b><s style="width:${n / tot * 100}%"></s></button>`; };
+  const d = full(c.d);
+  $("flow").innerHTML = B("emb", `토큰 번호 → 숫자 ${d}개`) + B("pos", c.pos === "learned" ? "자리 벡터를 더함" : "RoPE: 회전으로 표시") + `<div class="rep"><p>이 묶음을 ${c.L}번 반복</p>` + B("norm1", c.norm === "ln" ? "LayerNorm" : "RMSNorm") + B("attn", `헤드 ${c.H}개 × ${full(c.d / c.H)}`) + `<div class="plus">⊕ 들어온 값을 더함 (잔차 연결)</div>` + B("norm2", c.norm === "ln" ? "LayerNorm" : "RMSNorm") + B("mlp", `${d} → ${full(c.d * c.r)} → ${d}, ${c.act === "gelu" ? "GELU" : "SwiGLU"}`) + `<div class="plus">⊕ 들어온 값을 더함 (잔차 연결)</div></div>` + B("normf", c.norm === "ln" ? "LayerNorm" : "RMSNorm") + B("out", `숫자 ${d}개 → 확률 ${full(c.V)}개`);
+  $("preset").innerHTML = PRESET.map(([n, p], i) => `<button data-preset="${i}" aria-pressed="${JSON.stringify(p) === JSON.stringify(c)}">${n}</button>`).join("");
+  $("total").textContent = `파라미터 ${ko(tot)}개`;
+  $("mem").innerHTML = `영어식 표기로 ${tot >= 1e9 ? (tot / 1e9).toFixed(1) + "B" : tot >= 1e6 ? (tot / 1e6).toFixed(1) + "M" : (tot / 1e3).toFixed(0) + "K"}, 정확히 ${full(tot)}개입니다.<br>실행할 때 가중치만 <strong>${gb(tot * 2)}</strong>(16비트), ${gb(tot / 2)}(4비트). 학습할 때는 기울기와 Adam 기록까지 최소 <strong>${gb(tot * 16)}</strong>(32비트)가 필요하고, 배치에 따라 더 듭니다. ` + (tot * 16 < 8e9 ? "12GB GPU에서 학습해 볼 만합니다." : tot * 2 < 1.1e10 ? "12GB GPU로는 실행은 되지만 이 방식의 학습은 빠듯하거나 불가능합니다." : tot / 2 < 1e10 ? "12GB GPU에서는 비트를 줄여야 실행할 수 있습니다." : "12GB GPU 한 장으로는 실행도 할 수 없습니다.");
+  if (!$("c-d")) $("cfg").innerHTML = rng("c-d", "벡터 크기 d", "", 0, DS.length - 1, 0) + rng("c-L", "층 수 L", "", 1, 96, 1) + rng("c-r", "MLP 노드 수", "", 1, 8, 4, .0625) + rng("c-V", "토큰 종류 V", "", 0, VS.length - 1, 0) + rng("c-T", "최대 길이 T", "", 0, TS.length - 1, 0) + `<div id="segs"></div>`;
+  const put = (i, v, t) => { $(i).value = v; $(i).previousElementSibling.lastElementChild.textContent = t; };
+  put("c-d", DS.indexOf(c.d), d); put("c-L", c.L, c.L); put("c-r", c.r, full(c.d * c.r) + ` (d의 ${+c.r.toFixed(2)}배)`); put("c-V", VS.indexOf(c.V), full(c.V)); put("c-T", TS.indexOf(c.T), full(c.T));
+  $("segs").innerHTML = `<p class="lab">헤드 수</p>` + seg("c.H", heads(c.d).map(h => [h, h]), c.H) + `<p class="lab">활성화, 정규화, 위치</p>` + seg("c.act", [["gelu", "GELU"], ["swiglu", "SwiGLU"]], c.act) + seg("c.norm", [["ln", "LayerNorm"], ["rms", "RMSNorm"]], c.norm) + seg("c.pos", [["learned", "배운 위치"], ["rope", "RoPE"]], c.pos);
+  const T = NET.tensors(c).filter(t => t[0] === S.sel), mx = Math.max(1, ...T.flatMap(t => [t[2], t[3]])), px = x => Math.max(4, x / mx * 130), [n, why, f] = part[S.sel];
+  $("part").innerHTML = `<h3>${n}</h3><p>${why(c)}</p><p><strong>${f(c)}</strong><br>합계 ${full(NET.count(c, S.sel))}개</p>` + (T.length ? `<div class="mats">${T.map(t => `<div><i style="width:${px(t[3])}px;height:${px(t[2])}px"></i>${t[1]}<br>${full(t[2])} × ${full(t[3])}</div>`).join("")}</div><p class="dim">네모의 넓이가 파라미터 수입니다${["attn", "mlp", "norm1", "norm2"].includes(S.sel) ? " (한 층 기준)" : ""}. 아주 얇은 것은 보이도록 조금 두껍게 그렸습니다.</p>` : "");
+}
+// ---------- weight surgery on the real model
+const TX = ["Lily has a red ball. Tom has a blue kite. Tom likes the red ball. The kite is blue.\n", "Mia has a little black dog. The dog is sad. She gives the dog a hug. Mia loves her black dog. Now the dog is happy.\n", "One day, Ben went to the park. He found a green hat in the park. He was very happy. Then he saw Anna.\n"];
+const LAY = { q: "Query", k: "Key", v: "Value", o: "출력 O", up: "MLP 넓히기", dn: "MLP 좁히기" };
+let W, W0, base, imp, ask; const dims = k => k === "wte" ? [V.length, 64] : k === "wpe" ? [64, 64] : k.endsWith("up") ? [64, 256] : k.endsWith("dn") ? [256, 64] : [64, 64];
+const tname = k => k === "wte" ? "토큰 임베딩" : k === "wpe" ? "위치 임베딩" : `${+k[0] + 1}층 ${LAY[k.slice(2)]}`;
+const TEN = ["wte", "wpe", ...[0, 1].flatMap(l => Object.keys(LAY).map(k => l + "." + k))];
+const loss = () => { let s = 0, n = 0; for (const t of TX) { const id = GPT.encode(t), a = GPT.run(id).all(); for (let i = 1; i < id.length; i++) { s -= Math.log(Math.max(1e-12, GPT.softmax(a[i-1])[id[i]])); n++; } } return s / n; };
+const quant = (a, b) => { if (b >= 32) return a; let m = 0; for (const x of a) m = Math.max(m, Math.abs(x)); const q = 2 ** (b - 1) - 1; return a.map(x => Math.round(x / m * q) / q * m); };
+function edited(k) {
+  const a = W0[k], [r, c] = dims(k), g = NET.rng(7); let s = 0; for (const x of a) s += x * x; s = Math.sqrt(s / a.length);
+  const off = Array.from({ length: c }, (_, j) => [g(), j]).sort((x, y) => x[0] - y[0]).slice(0, Math.round(c * S.pr / 100)).map(x => x[1]), kill = new Set(off);
+  return quant(a.map((x, i) => kill.has(i % c) ? 0 : x * S.sc / 100 + (S.nz ? S.nz / 100 * s * Math.sqrt(-2 * Math.log(1 - g())) * Math.cos(6.283 * g()) : 0)), S.bits);
+}
+function surgery() {
+  const k = S.ten, [r, c] = dims(k), e = edited(k); $("ten").value = k; W[k] = e; const l = loss(), p = GPT.softmax(GPT.run(ask).logits); W[k] = W0[k];
+  $("tent").textContent = `${r} × ${c} = 파라미터 ${full(r * c)}개`;
+  for (const [i, t] of [["sc", (S.sc / 100).toFixed(1) + "배"], ["nz", S.nz + "%"], ["pr", Math.round(c * S.pr / 100) + " / " + c + "개"]]) { $(i).value = S[i]; $(i + "o").textContent = t; }
+  $("bits").innerHTML = seg("bits", [32, 8, 6, 4, 3, 2].map(b => [b, b + "비트"]), S.bits);
+  const h = $("hm"), flip = r > c; h.width = flip ? r : c; h.height = flip ? c : r; const x = h.getContext("2d"), im = x.createImageData(h.width, h.height), dark = getComputedStyle($("tent")).color.match(/\d+/)[0] > 128, bg = dark ? 20 : 255; let m = 0; for (const v of W0[k]) m = Math.max(m, Math.abs(v)); m *= .6;
+  for (let i = 0; i < r; i++) for (let j = 0; j < c; j++) { const v = e[i*c+j], t = Math.min(1, Math.abs(v) / m), q = 4 * (flip ? j * r + i : i * c + j), z = v > 0 ? (dark ? [140, 170, 255] : [27, 69, 207]) : (dark ? [255, 150, 70] : [217, 72, 15]); for (let y = 0; y < 3; y++) im.data[q+y] = bg + (z[y] - bg) * t; im.data[q+3] = 255; } x.putImageData(im, 0, 0);
+  $("wl").innerHTML = `<div class="bar">${bar("원래", base / 6, base.toFixed(2))}</div><div class="bar">${bar("바꾼 뒤", l / 6, l.toFixed(2), "o")}</div>`;
+  $("wp").innerHTML = p.map((x, i) => [x, i]).sort((a, b) => b[0] - a[0]).slice(0, 4).map(([x, i]) => `<div class="bar">${bar(vis(V[i]), x, Math.round(x * 100) + "%", "o")}</div>`).join("");
+  imp ??= TEN.map(k => { W[k] = new Float32Array(W0[k].length); const l = loss(); W[k] = W0[k]; return [k, l]; }).sort((a, b) => b[1] - a[1]); const mx = Math.max(6, imp[0][1]);
+  $("imp").innerHTML = imp.slice(0, 8).map(([t, l]) => `<button class="bar" data-path="ten" data-v='"${t}"' aria-pressed="${t === k}">${bar(tname(t), l / mx, l.toFixed(2), "o")}</button>`).join("");
+}
+function quantAll(b) { for (const k of TEN) W[k] = quant(W0[k], b); const l = loss(); for (const k of TEN) W[k] = W0[k]; $("qsay").innerHTML = `모든 행렬을 <strong>${b}비트</strong>로 줄이면 크기는 32비트의 ${b === 32 ? "그대로" : "1/" + +(32 / b).toFixed(1)}, 손실은 원래 ${base.toFixed(2)}, 지금 <strong>${l.toFixed(2)}</strong>입니다.`; $("qall").innerHTML = [8, 6, 4, 3, 2].map(x => `<button data-q="${x}" aria-pressed="${x === b}">전부 ${x}비트</button>`).join(""); }
+// ---------- charts
+const poly = (pts, col, w = 3, dash = "") => `<path d="M${pts.map(p => p[0].toFixed(1) + " " + p[1].toFixed(1)).join("L")}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linejoin="round" ${dash && `stroke-dasharray="${dash}"`}/>`;
+const WHY = {
+  linear: ["활성화 없음", "층을 아무리 쌓아도 직선 하나와 같습니다. 노드와 층을 늘려도 표현할 수 있는 것이 늘지 않습니다.", "비교용으로만 봅니다."],
+  sigmoid: ["시그모이드", "값을 0과 1 사이로 누릅니다. 기울기가 가장 클 때도 0.25라서 층을 지날수록 신호가 급격히 줄고, 입력이 크면 기울기가 거의 0입니다(포화).", "예전 신경망의 기본이었고, 지금은 0~1 비율이 필요한 게이트에 주로 씁니다."],
+  tanh: ["tanh", "값을 −1과 1 사이로 누릅니다. 가운데 기울기가 1이라 시그모이드보다 낫지만, 입력이 크면 역시 포화됩니다.", "RNN, LSTM에서 많이 썼습니다."],
+  relu: ["ReLU", "음수는 0, 양수는 그대로 둡니다. 양수 쪽 기울기가 항상 1이라 깊은 망의 기울기 소실을 크게 줄였고 계산도 아주 쌉니다. 대신 항상 음수만 받는 노드는 기울기가 0이라 더 배우지 못합니다(죽은 ReLU).", "처음 나온 Transformer(2017)가 썼습니다."],
+  gelu: ["GELU", "ReLU를 매끈하게 다듬은 모양입니다. 음수도 조금 통과시키므로 살짝 음수인 노드도 계속 배울 수 있습니다. 많은 실험에서 ReLU보다 조금 나은 결과가 나와 자리 잡았습니다.", `GPT-2, GPT-3, BERT가 씁니다. <a href="https://arxiv.org/abs/1606.08415">GELU 논문</a>`],
+  silu: ["SiLU (Swish)", "x에 시그모이드(x)를 곱한 것으로 GELU와 거의 같은 모양입니다. 요즘 LLM은 이것을 게이트로 쓰는 SwiGLU를 많이 씁니다. SwiGLU를 제안한 논문도 왜 더 좋은지는 설명하지 못하고 실험 결과로 권했습니다.", `Llama 계열이 SwiGLU로 씁니다. <a href="https://arxiv.org/abs/2002.05202">SwiGLU 논문</a>`]
+};
+function acts() {
+  $("acts").innerHTML = seg("act", Object.entries(ACTN), S.act); const s = $("ac"), w = s.clientWidth, h = 280, X = x => 24 + (x + 5) / 10 * (w - 48), Y = y => h / 2 + 40 - y * 42, [f, df] = NET.act[S.act], xs = Array.from({ length: 201 }, (_, i) => -5 + i / 20), x = S.ax / 10;
+  s.innerHTML = `<clipPath id="cp"><rect width="${w}" height="${h}"/></clipPath><g clip-path="url(#cp)"><path d="M0 ${Y(0)}H${w}M${X(0)} 0V${h}" stroke="var(--line)" fill="none"/>${[-4, -2, 2, 4].map(v => `<text x="${X(v)}" y="${Y(0) + 18}" text-anchor="middle">${v}</text>`).join("")}${[-1, 1, 2, 3].map(v => `<text x="${X(0) - 8}" y="${Y(v) + 4}" text-anchor="end">${v}</text>`).join("")}${poly(xs.map(x => [X(x), Y(f(x))]), "var(--blue)", 4)}${poly(xs.map(x => [X(x), Y(df(x))]), "var(--hot)", 3, "7 6")}<circle cx="${X(x)}" cy="${Y(f(x))}" r="7" fill="var(--blue)"/><circle cx="${X(x)}" cy="${Y(df(x))}" r="6" fill="var(--hot)"/></g>`;
+  $("ax").value = S.ax; $("axo").textContent = x.toFixed(1); const g = df(x), [n, a, b] = WHY[S.act];
+  $("as").innerHTML = `<h3>${n}</h3><p>입력 ${x.toFixed(1)}에서 출력 <strong class="a">${f(x).toFixed(3)}</strong>, 기울기 <strong class="b">${g.toFixed(3)}</strong><br>이 기울기를 12번 곱하면 <strong>${Math.abs(g ** 12) < .001 && g ? (g ** 12).toExponential(1) : (g ** 12).toFixed(3)}</strong></p><p>${a}</p><p>${b}</p>`;
+}
+// ---------- two networks learning
+const XS = Float64Array.from({ length: 80 }, (_, i) => -1 + 2 * i / 79), YS = XS.map(x => Math.sin(5 * x) * .7 + .3 * Math.sin(11 * x)); let na, nb, raf, res = {};
+const ncfg = (id, c) => `<p class="lab">활성화</p>` + seg(id + ".act", Object.entries(ACTN), c.act) + rng(id + "-w", "한 층의 노드 수", c.w, 1, 32, c.w) + rng(id + "-depth", "층 수", c.depth, 1, 8, c.depth) + `<div class="row"><button data-tog="${id}.norm" aria-pressed="${!!c.norm}">정규화</button><button data-tog="${id}.res" aria-pressed="${!!c.res}">잔차 연결</button></div>`;
+function netUI(id) { if (id !== "nb") $("na").innerHTML = ncfg("na", S.na); if (id !== "na") $("nb").innerHTML = ncfg("nb", S.nb); $("duos").innerHTML = DUO.map((d, i) => `<button data-duo="${i}" aria-pressed="${i === S.duo}">${d[0]}</button>`).join(""); $("duosay").textContent = S.duo < 0 ? "설정을 바꾼 뒤 어느 쪽 손실이 더 빨리 내려가는지, 앞쪽 층까지 기울기가 닿는지 살펴보세요." : DUO[S.duo][3]; }
+function fitDraw() {
+  const s = $("fit"), w = s.clientWidth, X = x => 10 + (x + 1) / 2 * (w - 20), Y = y => 150 - y * 105, L = (n, c) => poly([...n.forward(XS).y].map((y, i) => [X(XS[i]), Math.max(-50, Math.min(350, Y(y)))]), c, 3.5);
+  s.innerHTML = `<path d="M10 150H${w - 10}" stroke="var(--line)"/>` + poly([...YS].map((y, i) => [X(XS[i]), Y(y)]), "var(--line)", 12) + L(nb, "var(--hot)") + L(na, "var(--blue)"); $("stepn").textContent = `학습 ${full(na.step)}번`;
+  for (const [id, n, r, o] of [["ra", na, res.a, ""], ["rb", nb, res.b, "o"]]) { const g = res[id], lg = v => (Math.log10(Math.max(1e-9, v)) + 8) / 8;
+    $(id).innerHTML = `<p><span class="big ${o ? "b" : "a"}">손실 ${r.loss.toFixed(4)}</span><br>파라미터 ${full(n.size)}개, 멈춘 노드 ${Math.round(n.dead(XS) * 100)}%</p><h3>학습 시작 때 각 층에 닿은 기울기</h3><div class="bars">${g.map((v, i) => `<div class="bar">${bar(`${i + 1}층` + (i ? "" : " (입력 쪽)"), lg(v), v.toExponential(0), o)}</div>`).join("")}</div>`; }
+}
+function learn() {
+  cancelAnimationFrame(raf); na = NET.net(S.na); nb = NET.net(S.nb); const one = () => { res.a = na.train(XS, YS, .005); res.b = nb.train(XS, YS, .005); }; one(); res.ra = res.a.sizes; res.rb = res.b.sizes;
+  const go = () => { const t = performance.now(); while (na.step < 1500 && performance.now() - t < 24) one(); fitDraw(); if (na.step < 1500) raf = requestAnimationFrame(go); }; go();
+}
+// ---------- signal through a deep random stack
+function deep() {
+  const p = S.p; $("pc").innerHTML = `<p class="lab">활성화</p>` + seg("p.act", Object.entries(ACTN), p.act) + rng("p-depth", "층 수", p.depth, 4, 64, p.depth) + rng("p-gain", "처음 가중치의 크기", (p.gain / 100).toFixed(2) + "배", 50, 250, p.gain, 5) + `<div class="row"><button data-tog="p.norm" aria-pressed="${!!p.norm}">정규화</button><button data-tog="p.res" aria-pressed="${!!p.res}">잔차 연결</button></div>`;
+  const X = XS.filter((_, i) => i % 5 === 0), n = NET.net({ ...p, w: 32, gain: p.gain / 100 }, 4), F = n.forward(X), f = F.C.map(c => n.rms(c.h)), dy = new Float64Array(X.length).fill(1 / X.length), b = n.backward(X, F, dy);
+  const draw = (id, a, c) => { const s = $(id), w = s.clientWidth, Y = v => 95 - Math.max(-9, Math.min(9, Math.log10(Math.max(1e-30, v / a.ref)))) * 9, P = a.v.map((v, i) => [40 + i / (a.v.length - 1) * (w - 50), Y(v)]); s.innerHTML = [-9, -6, -3, 0, 3, 6, 9].map(e => `<path d="M40 ${95 - e * 9}H${w - 10}" stroke="var(--line)"/><text x="34" y="${99 - e * 9}" text-anchor="end">${e ? `10${[...String(e)].map(c => "⁰¹²³⁴⁵⁶⁷⁸⁹"[c] ?? "⁻").join("")}` : 1}</text>`).join("") + poly(P, c, 4); };
+  draw("pf", { v: f, ref: f[0] }, "var(--blue)"); draw("pb", { v: b, ref: b.at(-1) }, "var(--hot)");
+  const e = x => { const r = Math.log10(Math.max(1e-300, x)); return r < -3 ? "거의 사라집니다" : r > 3 ? "걷잡을 수 없이 커집니다" : r < -1 ? "꽤 줄어듭니다" : r > 1 ? "꽤 커집니다" : "비슷한 크기를 지킵니다"; }, rf = f.at(-1) / f[0], rb = b[0] / b.at(-1), num = x => x === 0 ? "0" : x < .01 || x > 999 ? x.toExponential(1) : x.toFixed(2);
+  $("psay").innerHTML = `층 ${p.depth}개를 지나면 값은 첫 층의 <strong>${num(rf)}배</strong>로 ${e(rf)}. 기울기는 입력 쪽에 닿을 때 <strong>${num(rb)}배</strong>로 ${e(rb)}.` + (!p.norm && !p.res ? " 정규화와 잔차 연결을 하나씩 켜 보세요." : "");
+}
+function lnorm() {
+  const a = [.9, -.4, 1.6, .2, -1.1, .6, -.2, 1.2].map(x => x * S.ls / 10 + S.lm / 10), m = a.reduce((x, y) => x + y) / 8, sd = Math.sqrt(a.reduce((s, x) => s + (x - m) ** 2, 0) / 8), b = a.map(x => (x - m) / sd), s = $("ln"), w = s.clientWidth, hw = w / 2 - 14;
+  $("ls").value = S.ls; $("lm").value = S.lm; $("lso").textContent = (S.ls / 10).toFixed(1) + "배"; $("lmo").textContent = (S.lm / 10).toFixed(1);
+  const g = (v, x0, c, t, u) => `<text x="${x0}" y="16">${t}</text><text x="${x0}" y="252">${u}</text><path d="M${x0} 130H${x0 + hw}" stroke="var(--ink)"/>` + v.map((y, i) => { const h = Math.min(98, Math.abs(y) * 26); return `<rect x="${x0 + i * hw / 8 + 2}" width="${hw / 8 - 4}" y="${y > 0 ? 130 - h : 130}" height="${h}" fill="${c}"/>`; }).join("");
+  s.innerHTML = g(a, 0, "var(--hot)", "넣기 전", `평균 ${m.toFixed(1)}, 편차 ${sd.toFixed(1)}`) + g(b, w / 2 + 14, "var(--blue)", "정규화한 뒤", "평균 0, 편차 1");
+}
+// ---------- measured GPT variants
+const GRP = [["활성화 함수", ["relu", "swiglu", "tanh", "sigmoid", "linear", "nomlp"]], ["정규화와 잔차 연결", ["rms", "nonorm", "nores", "L6", "L6nonorm", "L6nores"]], ["크기", ["L1", "L4", "D16", "D32", "D128", "H1"]]];
+const AN = { base: "기준 모델", relu: "ReLU", swiglu: "SwiGLU", tanh: "tanh", sigmoid: "시그모이드", linear: "활성화 없음", nomlp: "MLP 없음", rms: "RMSNorm", nonorm: "정규화 없음", nores: "잔차 없음", L6: "6층", L6nonorm: "6층, 정규화 없음", L6nores: "6층, 잔차 없음", L1: "1층", L4: "4층", D16: "벡터 16", D32: "벡터 32", D128: "벡터 128", H1: "헤드 1개" };
+const SAY = {
+  "relu": "기준인 GELU와 큰 차이가 없습니다. 층이 얕으면 활성화 함수의 종류는 덜 중요합니다. 두 번 중 한 번은 물건 찾기를 완전히 익히지 못했는데, 이 정도는 시작값 운의 영향일 수 있습니다.",
+  "swiglu": "파라미터 수를 거의 같게 맞춰 비교했습니다. 여기서는 GELU보다 낫지 않았습니다. SwiGLU의 이점은 큰 모델 실험에서 보고된 것이라, 이렇게 작은 모델에서 꼭 나타나지는 않습니다.",
+  "tanh": "조금 나쁘지만 배우기는 합니다. 2층짜리에 정규화와 잔차 연결까지 있어서, 포화되는 단점이 크게 드러나지 않습니다.",
+  "sigmoid": "활성화 함수 중에서 가장 나쁩니다. 활성화를 아예 뺀 것보다도 손실이 큽니다. 기울기가 최대 0.25라 MLP가 느리게 배우고, 출력이 항상 양수인 것도 불리합니다.",
+  "linear": "생각보다 많이 나빠지지 않습니다. 어텐션의 softmax가 이미 휘어진 계산이고, 이 동화는 규칙이 단순하기 때문입니다. 활성화가 없으면 MLP는 넓혔다 좁히는 행렬 하나와 같아서 파라미터를 늘린 보람이 없습니다.",
+  "nomlp": "파라미터가 절반 넘게 줄었는데도 손실은 조금만 나빠집니다. 이 과제는 앞의 낱말을 찾아오는 일이 대부분이라 어텐션만으로도 꽤 됩니다. 외울 지식이 많은 진짜 글에서는 MLP의 몫이 훨씬 커집니다.",
+  "rms": "LayerNorm과 거의 같습니다. 평균을 빼는 단계를 없애도 괜찮다는 뜻이고, Llama 계열이 RMSNorm을 쓰는 이유와 맞습니다.",
+  "nonorm": "파라미터는 0.5%만 줄었는데 손실은 크게 나빠졌습니다. 값의 크기를 맞춰 주는 장치가 없으면 같은 학습 설정으로는 훨씬 느리게 배웁니다.",
+  "nores": "2층뿐인데도 크게 나빠집니다. 잔차 연결이 없으면 층마다 앞의 정보를 새로 만들어 넘겨야 해서, 원래 토큰이 무엇이었는지도 쉽게 잃어버립니다. 파라미터 수는 똑같습니다.",
+  "L6": "파라미터가 2.6배인데 손실은 2층과 비슷합니다. 쉬운 글이라 더 배울 것이 없거나, 1,500번으로는 부족했을 수 있습니다. 크기를 키우려면 데이터와 학습량도 함께 늘려야 합니다.",
+  "L6nonorm": "6층에서도 정규화를 빼면 손실이 크게 나빠집니다. 다만 잔차 연결이 있어서 학습이 무너지지는 않습니다.",
+  "L6nores": "6층에서 잔차 연결을 빼면 거의 배우지 못합니다. 이어 쓴 글도 낱말을 늘어놓은 수준입니다. 잔차 연결이 있는 6층은 멀쩡하게 학습됩니다. 깊은 모델에 잔차 연결이 빠지지 않는 이유입니다.",
+  "L1": "1층은 두 번 모두 물건을 절반 정도만 맞혔습니다. \"red 다음에 무엇이 왔지?\"를 찾으려면 앞 토큰을 기억해 두는 층과 그것으로 찾는 층, 두 단계가 필요합니다. 2층이면 할 수 있는 일이 1층으로는 어렵습니다.",
+  "L4": "파라미터가 늘었지만 손실은 2층과 비슷합니다. 이 글에는 2층이면 충분해 보입니다.",
+  "D16": "벡터가 너무 좁으면 토큰의 뜻, 위치, 앞에서 가져온 정보를 한꺼번에 담을 자리가 부족합니다. 물건 찾기를 거의 못 합니다.",
+  "D32": "벡터 16보다는 낫지만 아직 부족합니다. 벡터 64로 가면 손실이 뚜렷하게 내려갑니다.",
+  "D128": "파라미터가 3.6배인데 손실은 비슷합니다. 벡터 크기를 두 배로 늘리면 층의 파라미터는 약 네 배가 되지만, 과제가 쉬우면 그만큼 좋아지지 않습니다.",
+  "H1": "헤드를 하나로 줄여도 파라미터 수는 같고 손실도 비슷합니다. 이 과제에는 동시에 여러 곳을 볼 필요가 적습니다."
+};
+const acc = r => r.acc.map(x => Math.round(x * 100) + "%").join(", ");
+const mean = a => a.reduce((x, y) => x + y, 0) / a.length;
+function ablate() {
+  const R = AB.runs, k = S.ab, a = R.base, b = R[k], s = $("ab"), w = s.clientWidth, X = t => 34 + t / AB.steps * (w - 44), Y = v => 14 + (1 - Math.min(v, 6) / 6) * 256;
+  $("abi").innerHTML = `앞 페이지의 모델을 기준으로 <strong>한 번에 하나만</strong> 바꿔 실제로 학습한 결과입니다. 기준은 2층, 벡터 64, 헤드 4개, GELU, LayerNorm이고, 모두 같은 동화로 ${full(AB.steps)}번 학습했습니다. 손실은 시작값을 바꿔 ${AB.seeds}번 돌린 평균입니다.`;
+  $("abv").innerHTML = GRP.map(([n, ks]) => `<p class="lab">${n}</p>` + seg("ab", ks.map(x => [x, AN[x]]), k)).join("");
+  s.innerHTML = [0, 2, 4, 6].map(v => `<path d="M34 ${Y(v)}H${w - 10}" stroke="var(--line)"/><text x="26" y="${Y(v) + 4}" text-anchor="end">${v}</text>`).join("") + `<text x="${w - 10}" y="292" text-anchor="end">학습 ${full(AB.steps)}번</text>` + poly(a.hist.map(([t, v]) => [X(t), Y(v)]), "var(--blue)") + poly(b.hist.map(([t, v]) => [X(t), Y(v)]), "var(--hot)");
+  const row = (t, x, y) => `<dt>${t}</dt><dd class="a">${x}</dd><dd class="b">${y}</dd>`;
+  $("abr").innerHTML = `<dl class="vs">${row("모델", AN.base, AN[k])}${row("파라미터", full(a.params), full(b.params))}${row("마지막 손실", mean(a.final).toFixed(3), mean(b.final).toFixed(3))}${row("\"red\" 다음 물건 맞히기 (200문제, 두 번의 결과)", acc(a), acc(b))}</dl><p class="dim">앞에 물건이 둘 나오므로 50% 근처는 둘 중에서 찍는 수준입니다.</p><p class="dim">"Lily has a red ball." 뒤에 이어 쓴 글</p><p class="a">${esc(a.sample.slice(20))}</p><p class="b">${esc(b.sample.slice(20))}</p>`;
+  $("absay").innerHTML = SAY[k] || ""; const mx = Math.max(...Object.values(R).map(r => mean(r.final)));
+  $("aball").innerHTML = Object.keys(R).sort((x, y) => mean(R[x].final) - mean(R[y].final)).map(x => { const v = mean(R[x].final), q = bar(AN[x], v / mx, v.toFixed(3), x === "base" ? "" : "o"); return x === "base" ? `<div class="bar" style="padding:4px 9.5px">${q}</div>` : `<button class="bar" data-path="ab" data-v='"${x}"' aria-pressed="${x === k}">${q}</button>`; }).join("");
+}
+// ---------- events
+const DRAW = { c: blueprint, sel: blueprint, ten: surgery, bits: surgery, sc: surgery, nz: surgery, pr: surgery, act: acts, ax: acts, p: deep, ls: lnorm, lm: lnorm, ab: ablate };
+const net1 = id => { S.duo = -1; netUI(id); clearTimeout(net1.t); net1.t = setTimeout(learn, 150); };
+function put(path, v) { const [a, b] = path.split("."); if (b) S[a] = { ...S[a], [b]: v }; else S[a] = v; a === "na" || a === "nb" ? net1(a) : DRAW[a](); }
+document.addEventListener("click", ev => {
+  const b = ev.target.closest("button"); if (!b || !M) return; const d = b.dataset, y = b.id;
+  if (d.path) { put(d.path, JSON.parse(d.v)); [...document.querySelectorAll(`[data-path="${d.path}"]`)].find(e => e.dataset.v === d.v)?.focus({ preventScroll: true }); }
+  else if (d.preset) { S.c = PRESET[d.preset][1]; blueprint(); document.querySelector(`[data-preset="${d.preset}"]`).focus(); }
+  else if (d.tog) { const [a, k] = d.tog.split("."); put(d.tog, S[a][k] ? 0 : 1); document.querySelector(`[data-tog="${d.tog}"]`).focus(); }
+  else if (d.duo) { S.duo = +d.duo; S.na = DUO[S.duo][1]; S.nb = DUO[S.duo][2]; netUI(); learn(); document.querySelector(`[data-duo="${d.duo}"]`).focus(); }
+  else if (d.q) { quantAll(+d.q); document.querySelector(`[data-q="${d.q}"]`).focus(); } else if (y === "run") learn(); else if (y === "wreset") { Object.assign(S, { sc: 100, nz: 0, pr: 0, bits: 32 }); surgery(); }
+});
+document.addEventListener("input", ev => {
+  const e = ev.target, i = e.id, v = +e.value; if (e.type !== "range" || !M) return; const [a, k] = i.split("-");
+  if (a === "c") { const c = { ...S.c, [k]: k === "d" ? DS[v] : k === "V" ? VS[v] : k === "T" ? TS[v] : v }; if (c.d % c.H || c.d / c.H < 4) c.H = heads(c.d).filter(h => h <= c.H).at(-1) || 1; S.c = c; blueprint(); }
+  else if (k) { S[a] = { ...S[a], [k]: v }; e.previousElementSibling.lastElementChild.textContent = k === "gain" ? (v / 100).toFixed(2) + "배" : v; if (a === "p") deepKeep(i); else { S.duo = -1; clearTimeout(net1.t); net1.t = setTimeout(learn, 150); } }
+  else put(i, v);
+});
+// Redrawing would replace the slider under the finger, so keep the controls while dragging.
+function deepKeep(id) { const el = $(id), box = $("pc"), kids = [...box.childNodes]; deep(); box.replaceChildren(...kids); el.focus({ preventScroll: true }); }
+$("ten").addEventListener("change", e => put("ten", e.target.value));
+function all() { blueprint(); surgery(); acts(); deep(); lnorm(); ablate(); if (na) fitDraw(); }
+async function start(saved) {
+  try { [M, AB] = await Promise.all(["model.json", "runs.json"].map(async f => { const r = await fetch(f); if (!r.ok) throw 0; return r.json(); })); } catch { M = null; $("load").textContent = "자료를 불러오지 못했습니다. 페이지를 새로 고쳐 주세요."; return; }
+  if (saved?.c) Object.assign(S, saved); V = GPT.load(M).vocab; W = GPT.weights(); W0 = { ...W }; base = loss(); ask = GPT.encode("Lily has a red ball. Tom has a blue kite. Tom likes the red");
+  $("ten").innerHTML = TEN.map(k => `<option value="${k}">${tname(k)}</option>`).join(""); $("load").remove(); netUI(); all(); quantAll(4); learn();
+  let w = innerWidth; addEventListener("resize", () => { if (w !== innerWidth) { w = innerWidth; all(); } }); matchMedia("(prefers-color-scheme:dark)").addEventListener("change", all); new MutationObserver(all).observe(document.documentElement, { attributeFilter: ["data-theme"] });
+}
+const hot = window.claude?.hot; hot?.snapshot?.(() => S); hot?.ready ? hot.ready(start) : start(hot?.data);
+}
+</script></body></html>
