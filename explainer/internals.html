@@ -1,16 +1,16 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>GPT 속 뜯어보기</title>
-<meta name="claude:search" content="An interactive Korean explainer of what is inside a GPT: a clickable blueprint with a live parameter counter, weight editing on a real tiny GPT, activation functions, small neural networks that train in the browser, normalization, residual connections, and measured comparisons of design choices. Blue blueprint look. Also: transformer architecture explorer, LLM parameter calculator, neural network playground.">
+<meta name="claude:search" content="An interactive Korean explainer of what is inside a GPT: a clickable blueprint with a live parameter counter, weight editing on a real tiny GPT, activation functions, small neural networks that train in the browser, normalization, residual connections, and measured comparisons of design choices. Pale blue and white look. Also: transformer architecture explorer, LLM parameter calculator, neural network playground.">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1426);--ink:light-dark(#101a3a,#eef2ff);--deep:light-dark(#1b45cf,#132a78);--tile:light-dark(#fff,#1a2340);--soft:light-dark(#e6ecff,#151d36);--line:light-dark(#101a3a33,#eef2ff40);--blue:light-dark(#1b45cf,#9db4ff);--on:light-dark(#fff,#0e1426);--hot:light-dark(#d9480f,#ffa25e);--dim:light-dark(#4a5578,#b4bfdf)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1426);--ink:light-dark(#101a3a,#eef2ff);--tile:light-dark(#fff,#1a2340);--soft:light-dark(#e6ecff,#151d36);--line:light-dark(#101a3a33,#eef2ff40);--blue:light-dark(#1b45cf,#9db4ff);--on:light-dark(#fff,#0e1426);--hot:light-dark(#d9480f,#ffa25e);--dim:light-dark(#4a5578,#b4bfdf)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
 h1,h2{font-family:Jua,"IBM Plex Sans KR",sans-serif;font-weight:400;line-height:1.15;margin:0}h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(26px,3.4vw,36px)}h3{font-size:17px;margin:0 0 8px}
 p{margin:10px 0;max-width:44em}.dim{color:var(--dim);font-size:14px}a{color:inherit}
 section,header{padding:clamp(28px,4vw,56px) max(5vw,16px)}section:nth-of-type(even){background:var(--soft)}.in{max-width:1180px;margin:auto}
-header{background:var(--deep);color:#fff;--ink:#fff;--line:#ffffff55;--dim:#dbe4ff;--tile:#ffffff1c;--soft:#ffffff33;--blue:#ffd12e;--on:#101a3a}
+header{background:var(--soft)}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px 44px;margin-top:22px}@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
 button,select{font:inherit;color:var(--ink);background:var(--tile);border:1.5px solid var(--ink);border-radius:8px;min-height:44px;padding:6px 14px}select option{color:#101a3a;background:#fff}
 button{cursor:pointer}button:hover{background:var(--soft)}button[aria-pressed=true],button.go{background:var(--blue);color:var(--on);border-color:var(--blue)}
@@ -19,7 +19,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--blue);margin:0}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 14px}.lab{font-weight:500;margin:12px 0 0}
 label{display:block;font-weight:500}label output{float:right;font-weight:700;font-variant-numeric:tabular-nums}
 #total{font-family:Jua,sans-serif;font-size:clamp(34px,6vw,60px);line-height:1.1}
-.flow{display:grid;gap:7px}.flow button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;text-align:left;position:relative;overflow:hidden;line-height:1.35}.flow button>*{position:relative}.flow button s{position:absolute;inset:auto auto 0 0;height:5px;background:var(--hot)}header .flow button s{background:var(--blue)}.flow button[aria-pressed=true] s{background:#101a3a}
+.flow{display:grid;gap:7px}.flow button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;text-align:left;position:relative;overflow:hidden;line-height:1.35}.flow button>*{position:relative}.flow button s{position:absolute;inset:auto auto 0 0;height:5px;background:var(--hot)}.flow button[aria-pressed=true] s{background:#101a3a}
 .flow small{font-size:13px;opacity:.85}.flow b{text-align:right;font-weight:500;font-variant-numeric:tabular-nums}.rep{border:2px dashed var(--ink);border-radius:12px;padding:10px;display:grid;gap:7px}.rep p{margin:0;font-weight:700}.plus{font-size:14px;text-align:center}
 .mats{display:flex;flex-wrap:wrap;gap:16px;align-items:end;margin:14px 0}.mats div{font-size:13px;line-height:1.35}.mats i{display:block;border:1.5px solid var(--ink);background:var(--blue);margin-bottom:6px}
 .bars{display:grid;gap:6px}.bar{display:grid;grid-template-columns:8.4em minmax(0,1fr) 4.4em;gap:10px;align-items:center;min-height:30px}.bar b{font-weight:500;white-space:pre-wrap;line-height:1.25}.bar i{display:block;height:18px;background:var(--line);border-radius:3px;position:relative}.bar i s{position:absolute;inset:0 auto 0 0;background:var(--blue);border-radius:3px}.bar i s.o{background:var(--hot)}.bar span{text-align:right;font-variant-numeric:tabular-nums}

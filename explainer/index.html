@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>작은 GPT 만져보기</title>
-<meta name="claude:search" content="An interactive Korean explainer that runs a real, tiny GPT in the browser. Type an English sentence, then change tokenization, embeddings, attention, layers and sampling and watch the next-word prediction move. Bright yellow page with word tiles and attention arcs. Also: LLM playground, transformer explainer, attention visualizer.">
+<meta name="claude:search" content="An interactive Korean explainer that runs a real, tiny GPT in the browser. Type an English sentence, then change tokenization, embeddings, attention, layers and sampling and watch the next-word prediction move. Pale yellow and white page with word tiles and attention arcs. Also: LLM playground, transformer explainer, attention visualizer.">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#17150d);--ink:light-dark(#17150d,#fbf6e3);--sun:light-dark(#ffd12e,#4a3a00);--tile:light-dark(#fff,#2b2613);--soft:light-dark(#fff4c9,#292414);--line:light-dark(#17150d33,#fbf6e344);--blue:light-dark(#1d3fe0,#9db0ff);--on:light-dark(#fff,#101638);--dim:light-dark(#5c563f,#c8c0a2)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -9,7 +9,7 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere;padding-bottom:92px}
 h1,h2{font-family:Jua,"IBM Plex Sans KR",sans-serif;font-weight:400;line-height:1.15;margin:0}h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(26px,3.4vw,36px)}h3{font-size:17px;margin:0 0 8px}
 p{margin:10px 0;max-width:44em}.dim{color:var(--dim);font-size:14px}
-section,header{padding:clamp(28px,4vw,56px) max(5vw,16px)}section:nth-of-type(even){background:var(--soft)}header{background:var(--sun)}.in{max-width:1180px;margin:auto}
+section,header{padding:clamp(28px,4vw,56px) max(5vw,16px)}section:nth-of-type(even){background:var(--soft)}header{background:var(--soft)}.in{max-width:1180px;margin:auto}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px 44px;margin-top:22px}@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
 button,select,input[type=text]{font:inherit;color:var(--ink);background:var(--tile);border:1.5px solid var(--ink);border-radius:8px;min-height:44px;padding:6px 14px}
 button{cursor:pointer}button:hover{background:var(--soft)}button[aria-pressed=true],button.go{background:var(--blue);color:var(--on);border-color:var(--blue)}button:disabled{opacity:.45;cursor:default}
