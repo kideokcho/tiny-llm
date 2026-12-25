@@ -2,7 +2,6 @@
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>작은 GPT 만져보기</title>
 <meta name="claude:search" content="An interactive Korean explainer that runs a real, tiny GPT in the browser. Type an English sentence, then change tokenization, embeddings, attention, layers and sampling and watch the next-word prediction move. Bright yellow page with word tiles and attention arcs. Also: LLM playground, transformer explainer, attention visualizer.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#17150d);--ink:light-dark(#17150d,#fbf6e3);--sun:light-dark(#ffd12e,#4a3a00);--tile:light-dark(#fff,#2b2613);--soft:light-dark(#fff4c9,#292414);--line:light-dark(#17150d33,#fbf6e344);--blue:light-dark(#1d3fe0,#9db0ff);--on:light-dark(#fff,#101638);--dim:light-dark(#5c563f,#c8c0a2)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -36,6 +35,15 @@ canvas{width:100%;display:block;cursor:crosshair;touch-action:manipulation}
 #loss{width:100%;height:200px;display:block}
 </style></head><body>
 <div id="load" role="status">모델을 불러오는 중입니다.</div>
+<script>
+// Plain old syntax on purpose: this part must run even where the rest cannot, and say on the page what went wrong.
+var why = [], NEED = { "tinylm.js": "GPT", "model.js": "MODEL" };
+function fail(msg) { if (msg) why.push(msg); var e = document.getElementById("load"); if (e) e.textContent = "페이지를 시작하지 못했습니다. 아래 내용을 그대로 알려 주시면 원인을 찾을 수 있습니다. [" + (why.join(" / ") || "시간 초과") + "] " + navigator.userAgent; }
+addEventListener("error", function (e) { var t = e.target; if (t && t.tagName === "SCRIPT") fail("파일을 읽지 못함: " + t.getAttribute("src")); else if (e.message) fail(e.message + " (" + String(e.filename).split("/").pop() + ":" + e.lineno + ")"); }, true);
+setTimeout(function () { if (!document.getElementById("load")) return; for (var f in NEED) { var ok = false; try { ok = (0, eval)("typeof " + NEED[f]) !== "undefined"; } catch (x) {} if (!ok) why.push("아직 받지 못함: " + f); } fail(); }, 10000);
+// The web font is decoration. Added from script, a slow or blocked font server cannot hold up the page.
+var font = document.createElement("link"); font.rel = "stylesheet"; font.href = "https://fonts.googleapis.com/css2?family=Jua&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap"; document.head.appendChild(font);
+</script>
 <header><div class="in"><h1>작은 GPT 만져보기</h1>
 <p>GPT가 하는 일은 하나입니다. 지금까지의 글을 보고 <strong>다음 토큰의 확률</strong>을 계산합니다. 이 페이지에서는 진짜로 학습된 아주 작은 GPT가 브라우저 안에서 계산합니다. 무엇이든 바꾸면 예측이 바로 달라집니다.</p>
 <label for="text">영어 문장을 바꿔 보세요</label><input type="text" id="text" autocomplete="off" spellcheck="false" maxlength="400">
@@ -87,7 +95,7 @@ canvas{width:100%;display:block;cursor:crosshair;touch-action:manipulation}
 <div class="two"><div><h3>이 모델이 학습하며 줄인 손실</h3><svg id="loss" role="img" aria-label="학습 손실 곡선"></svg></div><div><h3>이 모델과 큰 LLM의 차이</h3><p id="spec"></p><p>학습 글은 규칙으로 만든 짧은 영어 동화뿐입니다. 그래서 이름, 색, 물건, 동물 이야기 밖의 문장에는 엉뚱하게 답합니다. "red" 다음에 올 물건은 잘 맞히지만, 거꾸로 "The ball is" 다음에 올 색은 앞에 나온 두 색 중에서 찍습니다. 큰 LLM은 토큰, 층, 숫자가 훨씬 많고 세부 구조도 다르지만, 이 페이지의 큰 흐름은 같습니다.</p></div></div></div></section>
 
 <div id="dock"><div class="in"><div class="now" id="now" aria-live="polite"></div><button id="reset">모두 되돌리기</button></div></div>
-<script src="gpt.js"></script>
+<script src="tinylm.js"></script><script src="model.js"></script>
 <script>
 {
 const $ = i => document.getElementById(i), esc = s => String(s).replace(/[&<>"']/g, c => "&#" + c.charCodeAt() + ";");
@@ -203,8 +211,8 @@ $("text").addEventListener("input", e => set({ text: e.target.value, gen: [], se
 for (const [i, k] of [["merge", "merge"], ["temp", "T"], ["topk", "k"], ["topp", "p"]]) $(i).addEventListener("input", e => set({ [k]: +e.target.value }));
 $("mix").addEventListener("input", e => set({ mixAt: sel(), mix: +e.target.value }));
 $("mixto").addEventListener("change", e => set({ mixAt: sel(), mixTo: +e.target.value }));
-async function start(saved) {
-  try { const r = await fetch("model.json"); if (!r.ok) throw 0; M = await r.json(); } catch { $("load").textContent = "모델을 불러오지 못했습니다. 페이지를 새로 고쳐 주세요."; return; }
+function start(saved) {
+  M = MODEL;
   V = GPT.load(M).vocab; $("load").remove(); if (saved?.text != null) Object.assign(S, saved); S.mixTo = S.mixTo < 0 ? V.indexOf(" blue") : S.mixTo;
   $("presets").innerHTML = PRE.map((p, i) => `<button data-pre="${i}">${p[0]}</button>`).join("");
   $("mixto").innerHTML = V.map((t, i) => [t, i]).filter(([t]) => /^ ?[A-Za-z]{3,}$/.test(t)).map(([t, i]) => `<option value="${i}">${esc(vis(t))}</option>`).join("");
@@ -212,6 +220,8 @@ async function start(saved) {
   $("text").value = S.text; render(); document.fonts?.ready.then(render); let w = innerWidth; addEventListener("resize", () => { if (w !== innerWidth) { w = innerWidth; render(); } });
   matchMedia("(prefers-color-scheme:dark)").addEventListener("change", render); new MutationObserver(render).observe(document.documentElement, { attributeFilter: ["data-theme"] });
 }
-const hot = window.claude?.hot; hot?.snapshot?.(() => S); hot?.ready ? hot.ready(start) : start(hot?.data);
+const hot = window.claude?.hot; hot?.snapshot?.(() => S); 
+let begun = false; const begin = d => { if (begun) return; begun = true; try { start(d); } catch (e) { fail(e.name + ": " + e.message); throw e; } };
+if (hot?.ready) { hot.ready(begin); setTimeout(begin, 2000); } else begin(hot?.data);
 }
 </script></body></html>

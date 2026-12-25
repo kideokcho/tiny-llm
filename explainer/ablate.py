@@ -11,7 +11,8 @@ VAR=dict(base={},relu=dict(act="relu"),swiglu=dict(act="swiglu"),tanh=dict(act="
 if sys.argv[1]=="merge":
     o={}
     for f in sorted(glob.glob("runs_*.json")): o.update(json.load(open(f)))
-    json.dump(dict(steps=STEPS,batch=B,seeds=SEEDS,runs={k:o[k] for k in VAR}),open("runs.json","w"),ensure_ascii=False,separators=(",",":")); sys.exit()
+    json.dump(dict(steps=STEPS,batch=B,seeds=SEEDS,runs={k:o[k] for k in VAR}),(w:=open("runs.json","w")),ensure_ascii=False,separators=(",",":")); w.close()
+    open("runs.js","w").write("var RUNS = "+open("runs.json").read()+";\n"); sys.exit()
 m=json.load(open("model.json")); vocab=m["chars"]+[a+b for a,b in m["merges"]]; V=len(vocab); ix={v:i for i,v in enumerate(vocab)}
 rank={tuple(p):i for i,p in enumerate(m["merges"])}; cache={}
 def enc(t):

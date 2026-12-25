@@ -1,4 +1,4 @@
-"""Trains the page's tiny GPT on a CPU: python train.py -> model.json, parity.json"""
+"""Trains the page's tiny GPT on a CPU: python train.py -> model.json, model.js, parity.json"""
 import random,json,base64,time,collections,re,sys
 import numpy as np, jax, jax.numpy as jnp
 from corpus import story
@@ -73,6 +73,7 @@ for t in range(1,STEPS+1):
 def pack(a):
     a=np.array(a); s=float(abs(a).max()/32767); return dict(shape=a.shape,scale=s,data=base64.b64encode(np.round(a/s).astype("<i2").tobytes()).decode())
 json.dump(dict(cfg=dict(T=T,D=D,H=H,L=L),params=sum(a.size for a in P.values()),hist=hist,chars=chars,merges=merges,w={k:pack(a) for k,a in P.items()}),open("model.json","w"))
+open("model.js","w").write("var MODEL = "+open("model.json").read()+";\n")  # the pages load this one, so they also open without a server
 ref=[]
 for s in ["Lily has a red ball. Tom has a blue kite. The ball is","Lily has a red ball. Tom has a blue kite. Tom likes the","Tom has a little pink cat. The cat is hungry.","Mia has a little black dog. The dog is sad.","Kideok has a green hat. Mia has a pink cup. The hat is","One day, Anna went to the park. She found a yellow boat in the"]:
     i=enc(s); p=jax.nn.softmax(fwd(P,jnp.array([i]))[0,-1]); o=np.argsort(-p)[:6]

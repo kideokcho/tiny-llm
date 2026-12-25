@@ -2,7 +2,6 @@
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>GPT 속 뜯어보기</title>
 <meta name="claude:search" content="An interactive Korean explainer of what is inside a GPT: a clickable blueprint with a live parameter counter, weight editing on a real tiny GPT, activation functions, small neural networks that train in the browser, normalization, residual connections, and measured comparisons of design choices. Blue blueprint look. Also: transformer architecture explorer, LLM parameter calculator, neural network playground.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0e1426);--ink:light-dark(#101a3a,#eef2ff);--deep:light-dark(#1b45cf,#132a78);--tile:light-dark(#fff,#1a2340);--soft:light-dark(#e6ecff,#151d36);--line:light-dark(#101a3a33,#eef2ff40);--blue:light-dark(#1b45cf,#9db4ff);--on:light-dark(#fff,#0e1426);--hot:light-dark(#d9480f,#ffa25e);--dim:light-dark(#4a5578,#b4bfdf)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -33,6 +32,15 @@ canvas,svg.c{width:100%;display:block}canvas{image-rendering:pixelated;border:1.
 #load{padding:14px max(5vw,16px);background:#ffd12e;color:#101a3a}
 </style></head><body>
 <div id="load" role="status">자료를 불러오는 중입니다.</div>
+<script>
+// Plain old syntax on purpose: this part must run even where the rest cannot, and say on the page what went wrong.
+var why = [], NEED = { "tinylm.js": "GPT", "net.js": "NET", "model.js": "MODEL", "runs.js": "RUNS" };
+function fail(msg) { if (msg) why.push(msg); var e = document.getElementById("load"); if (e) e.textContent = "페이지를 시작하지 못했습니다. 아래 내용을 그대로 알려 주시면 원인을 찾을 수 있습니다. [" + (why.join(" / ") || "시간 초과") + "] " + navigator.userAgent; }
+addEventListener("error", function (e) { var t = e.target; if (t && t.tagName === "SCRIPT") fail("파일을 읽지 못함: " + t.getAttribute("src")); else if (e.message) fail(e.message + " (" + String(e.filename).split("/").pop() + ":" + e.lineno + ")"); }, true);
+setTimeout(function () { if (!document.getElementById("load")) return; for (var f in NEED) { var ok = false; try { ok = (0, eval)("typeof " + NEED[f]) !== "undefined"; } catch (x) {} if (!ok) why.push("아직 받지 못함: " + f); } fail(); }, 10000);
+// The web font is decoration. Added from script, a slow or blocked font server cannot hold up the page.
+var font = document.createElement("link"); font.rel = "stylesheet"; font.href = "https://fonts.googleapis.com/css2?family=Jua&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap"; document.head.appendChild(font);
+</script>
 <header><div class="in"><h1>GPT 속 뜯어보기</h1>
 <p>GPT는 몇 가지 부품을 같은 순서로 쌓은 것입니다. 부품마다 학습되는 숫자(파라미터)가 들어 있고, 그 개수의 합이 "7B 모델" 같은 이름이 됩니다. 크기를 바꾸고 부품을 눌러 보세요.</p>
 <div class="row" id="preset"></div>
@@ -80,7 +88,7 @@ canvas,svg.c{width:100%;display:block}canvas{image-rendering:pixelated;border:1.
 <h3 style="margin-top:26px">전체 결과: 학습을 마친 뒤의 손실</h3><div class="bars" id="aball"></div>
 <p class="dim">아주 작은 모델과 쉬운 글로 한 실험입니다. 손실 0.05 이하의 차이는 운에 따라 뒤집힐 수 있고, 큰 모델에서는 순위도 달라질 수 있습니다.</p></div></section>
 
-<script src="gpt.js"></script><script src="net.js"></script>
+<script src="tinylm.js"></script><script src="net.js"></script><script src="model.js"></script><script src="runs.js"></script>
 <script>
 {
 const $ = i => document.getElementById(i), esc = s => String(s).replace(/[&<>"']/g, c => "&#" + c.charCodeAt() + ";"), vis = t => t.replace(/^ /, "·").replace(/\n/, "↵");
@@ -255,12 +263,14 @@ document.addEventListener("input", ev => {
 function deepKeep(id) { const el = $(id), box = $("pc"), kids = [...box.childNodes]; deep(); box.replaceChildren(...kids); el.focus({ preventScroll: true }); }
 $("ten").addEventListener("change", e => put("ten", e.target.value));
 function all() { blueprint(); surgery(); acts(); deep(); lnorm(); ablate(); if (na) fitDraw(); }
-async function start(saved) {
-  try { [M, AB] = await Promise.all(["model.json", "runs.json"].map(async f => { const r = await fetch(f); if (!r.ok) throw 0; return r.json(); })); } catch { M = null; $("load").textContent = "자료를 불러오지 못했습니다. 페이지를 새로 고쳐 주세요."; return; }
+function start(saved) {
+  M = MODEL; AB = RUNS;
   if (saved?.c) Object.assign(S, saved); V = GPT.load(M).vocab; W = GPT.weights(); W0 = { ...W }; base = loss(); ask = GPT.encode("Lily has a red ball. Tom has a blue kite. Tom likes the red");
   $("ten").innerHTML = TEN.map(k => `<option value="${k}">${tname(k)}</option>`).join(""); $("load").remove(); netUI(); all(); quantAll(4); learn();
   let w = innerWidth; addEventListener("resize", () => { if (w !== innerWidth) { w = innerWidth; all(); } }); matchMedia("(prefers-color-scheme:dark)").addEventListener("change", all); new MutationObserver(all).observe(document.documentElement, { attributeFilter: ["data-theme"] });
 }
-const hot = window.claude?.hot; hot?.snapshot?.(() => S); hot?.ready ? hot.ready(start) : start(hot?.data);
+const hot = window.claude?.hot; hot?.snapshot?.(() => S); 
+let begun = false; const begin = d => { if (begun) return; begun = true; try { start(d); } catch (e) { fail(e.name + ": " + e.message); throw e; } };
+if (hot?.ready) { hot.ready(begin); setTimeout(begin, 2000); } else begin(hot?.data);
 }
 </script></body></html>
