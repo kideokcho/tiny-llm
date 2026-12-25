@@ -84,6 +84,6 @@ const GPT = (() => {
   const draw = p => { let r = Math.random(), last = 0; for (let i = 0; i < p.length; i++) if (p[i] > 0) { last = i; if ((r -= p[i]) < 0) return i; } return last; };
   function near(i, n) { const cos = j => { const a = emb(i), b = emb(j); let s = 0, x = 0, y = 0; for (let k = 0; k < C.D; k++) { s += a[k]*b[k]; x += a[k]*a[k]; y += b[k]*b[k]; } return s / Math.sqrt(x*y); };
     return vocab.map((_, j) => [j, cos(j)]).filter(x => x[0] !== i).sort((a, b) => b[1] - a[1]).slice(0, n); }
-  return { load, encode, run, softmax, shape, draw, near, emb, pos };
+  return { load, encode, run, softmax, shape, draw, near, emb, pos, weights: () => W };
 })();
 if (typeof module !== "undefined") module.exports = GPT;
