@@ -21,7 +21,7 @@ LLM이 어떻게 동작하는지 이해한 뒤, 그럴듯한 글을 쓰는 작�
 
 ### 2. 작은 GPT 직접 짜기
 
-- [ ] PyTorch 입문 자료 (병렬로 준비 중)
+- [x] PyTorch 입문 자료 만들기: 노트북 4개 ([pytorch-primer/README.md](pytorch-primer/README.md), [PR 1](https://github.com/kideokcho/tiny-llm/pull/1)을 merge하면 열립니다)
 - [ ] 입문 자료 따라 하기
 - [ ] Karpathy 영상을 보며 작은 GPT를 직접 작성하기
 
