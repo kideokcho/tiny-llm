@@ -1,0 +1,4 @@
+# PyTorch는 장치마다 설치 명령이 달라서 README.md를 보고 먼저 설치하세요.
+numpy
+matplotlib
+jupyterlab
